@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d2640"/>
+      <stop offset="100%" stop-color="#0b0e17"/>
+    </linearGradient>
+    <radialGradient id="blueGlow" cx="32%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#4a8dff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#4a8dff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coneGrad" cx="0%" cy="50%" r="100%">
+      <stop offset="0%" stop-color="#ff4d5e" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#ff4d5e" stop-opacity="0.06"/>
+    </radialGradient>
+    <clipPath id="tile">
+      <rect x="0" y="0" width="512" height="512" rx="108" ry="108"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="0" y="0" width="512" height="512" fill="url(#bg)"/>
+    <rect x="0" y="0" width="512" height="512" fill="url(#blueGlow)"/>
+    <!-- Subtle tactical grid -->
+    <g stroke="#8fbaff" stroke-opacity="0.07" stroke-width="2">
+      <line x1="128" y1="0" x2="128" y2="512"/>
+      <line x1="256" y1="0" x2="256" y2="512"/>
+      <line x1="384" y1="0" x2="384" y2="512"/>
+      <line x1="0" y1="128" x2="512" y2="128"/>
+      <line x1="0" y1="256" x2="512" y2="256"/>
+      <line x1="0" y1="384" x2="512" y2="384"/>
+    </g>
+    <!-- Red vision cone (rightward, ~108deg FOV) -->
+    <path d="M 272 256 L 496 -52 A 380 380 0 0 1 496 564 Z" fill="url(#coneGrad)"/>
+    <line x1="272" y1="256" x2="496" y2="-52" stroke="#ff5a6e" stroke-opacity="0.55" stroke-width="6"/>
+    <line x1="272" y1="256" x2="496" y2="564" stroke="#ff5a6e" stroke-opacity="0.55" stroke-width="6"/>
+    <!-- Red hunter ring -->
+    <circle cx="272" cy="256" r="78" fill="none" stroke="#ff4d5e" stroke-opacity="0.45" stroke-width="8"/>
+    <!-- Blue hunter sneaking behind (in the blind spot) -->
+    <g transform="translate(132,256)">
+      <!-- Blade hint -->
+      <polygon points="48,-8 82,0 48,8" fill="#dbeaff"/>
+      <circle cx="0" cy="0" r="52" fill="#2f7de1" stroke="#8cc2ff" stroke-width="6"/>
+      <circle cx="14" cy="0" r="24" fill="#8cc2ff"/>
+      <circle cx="24" cy="-7" r="4.5" fill="#0d1220"/>
+      <circle cx="24" cy="7" r="4.5" fill="#0d1220"/>
+    </g>
+    <!-- Red hunter facing right -->
+    <g transform="translate(272,256)">
+      <circle cx="0" cy="0" r="54" fill="#d93a4c" stroke="#ff9aa5" stroke-width="6"/>
+      <circle cx="14" cy="0" r="25" fill="#ff9aa5"/>
+      <circle cx="24" cy="-7" r="4.5" fill="#2b0c12"/>
+      <circle cx="24" cy="7" r="4.5" fill="#2b0c12"/>
+    </g>
+    <!-- Crisp inner border -->
+    <rect x="6" y="6" width="500" height="500" rx="102" ry="102" fill="none" stroke="#78a0ff" stroke-opacity="0.45" stroke-width="10"/>
+  </g>
+</svg>
