@@ -9,15 +9,17 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
+const NO_CACHE = 'no-store, no-cache, must-revalidate, proxy-revalidate';
+
 app.get('/manifest.webmanifest', (_req, res) => {
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Cache-Control', NO_CACHE);
   res.sendFile(path.join(__dirname, 'manifest.webmanifest'));
 });
 
 app.get('/sw.js', (_req, res) => {
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('Cache-Control', NO_CACHE);
   res.setHeader('Service-Worker-Allowed', '/');
   res.sendFile(path.join(__dirname, 'sw.js'));
 });
@@ -35,8 +37,9 @@ app.use(
     setHeaders(res, filePath) {
       if (filePath.endsWith('.webmanifest')) {
         res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
-      } else if (filePath.endsWith('index.html')) {
-        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Cache-Control', NO_CACHE);
+      } else if (/\.(?:html|js|mjs|css)$/i.test(filePath)) {
+        res.setHeader('Cache-Control', NO_CACHE);
       }
     },
   })
@@ -47,7 +50,7 @@ app.use('/icons', (_req, res) => {
 });
 
 app.get('*', (_req, res) => {
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Cache-Control', NO_CACHE);
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blind-spot-pwa-v3';
+const CACHE_NAME = 'blind-spot-pwa-v4';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -15,7 +15,13 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        PRECACHE_URLS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' }))
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -51,25 +57,37 @@ self.addEventListener('fetch', (event) => {
   // Never intercept cross-origin requests (e.g., PeerJS CDN / signaling)
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network-first, fall back to cached app shell offline
-  if (request.mode === 'navigate') {
+  // Navigation requests & core HTML/JS/manifest: network-first, bypass HTTP cache, fall back offline
+  const isAppShellOrScript =
+    request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    /\.(?:html|js|mjs|css|webmanifest)$/i.test(url.pathname);
+
+  if (isAppShellOrScript) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+            const cacheKey = request.mode === 'navigate' ? '/index.html' : request;
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
           }
           return response;
         })
         .catch(() =>
-          caches.match('/index.html').then((cached) => cached || caches.match('/'))
+          caches.match(request).then((cached) => {
+            if (cached) return cached;
+            if (request.mode === 'navigate') {
+              return caches.match('/index.html').then((idx) => idx || caches.match('/'));
+            }
+            return undefined;
+          })
         )
     );
     return;
   }
 
-  // Same-origin static assets: stale-while-revalidate
+  // Other same-origin static assets (icons): stale-while-revalidate
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

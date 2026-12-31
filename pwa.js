@@ -445,30 +445,43 @@ function initPwa() {
 
   // Register Service Worker
   if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
+      if (!hadController || refreshing) return;
+      if (getCurrentGameState() === 'play') return;
       refreshing = true;
       window.location.reload();
     });
 
+    const handleWaiting = (worker) => {
+      if (!worker || !navigator.serviceWorker.controller) return;
+      waitingWorker = worker;
+      const gs = getCurrentGameState();
+      if (gs === 'splash' || gs === 'menu') {
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        updateToast.classList.add('is-visible');
+      }
+    };
+
     window.addEventListener('load', () => {
       navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then((reg) => {
-          if (reg.waiting && navigator.serviceWorker.controller) {
-            waitingWorker = reg.waiting;
-            updateToast.classList.add('is-visible');
-          }
+          if (reg.waiting) handleWaiting(reg.waiting);
           reg.addEventListener('updatefound', () => {
             const nw = reg.installing;
             if (!nw) return;
             nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                waitingWorker = nw;
-                updateToast.classList.add('is-visible');
-              }
+              if (nw.state === 'installed') handleWaiting(nw);
             });
+          });
+          reg.update().catch(() => {});
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              reg.update().catch(() => {});
+            }
           });
         })
         .catch(() => {});
